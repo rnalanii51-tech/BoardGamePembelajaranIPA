@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Board Game IPA</title>
 
 <style>
@@ -16,7 +16,6 @@ html,
 body{
     width:100%;
     height:100%;
-    overflow:hidden;
     margin:0;
     background:#000;
 
@@ -150,41 +149,10 @@ button{
     flex: 0 0 auto !important;
 }
 
-
-/* ===== LAYAR PENUH & LATAR PENGISI ===== */
-html{background:#000 !important;}
-body{background:transparent !important;}
-#latarPengisi{
-    position:fixed;
-    inset:-30px;
-    z-index:-1;
-    background-color:#10200f;
-    background-size:cover;
-    background-position:center;
-    filter:blur(18px) brightness(.6);
-    pointer-events:none;
-}
-#btnLayarPenuh{
-    position:fixed;
-    top:6px;
-    right:6px;
-    z-index:2147483000;
-    display:none;
-    padding:6px 12px;
-    font:600 13px/1 system-ui,sans-serif;
-    color:#fff;
-    background:rgba(0,0,0,.55);
-    border:1px solid rgba(255,255,255,.55);
-    border-radius:18px;
-    cursor:pointer;
-}
 </style>
 </head>
 
 <body>
-<div id="latarPengisi"></div>
-<button id="btnLayarPenuh" type="button">⛶ Layar Penuh</button>
-
 
 <div id="pesanPutarHp">
     Silakan putar HP ke posisi landscape untuk memainkan permainan.
@@ -576,9 +544,6 @@ function masukKelas(){
         document
             .getElementById(id)
             .style.display = "block";
-
-        fitHalaman();
-        gantiLatarPengisi(id);
 
         if(id == "DashboardGuruu"){
             refreshDashboard();
@@ -11301,66 +11266,27 @@ console.log("✅ Firebase berhasil terhubung!");
 
 
 <script>
-// Skala semua halaman 1280x720 agar pas di layar (HP landscape, tablet, laptop)
-function fitHalaman(){
-  var vv = window.visualViewport;
-  var w = Math.round(vv ? vv.width  : (document.documentElement.clientWidth  || window.innerWidth));
-  var h = Math.round(vv ? vv.height : (document.documentElement.clientHeight || window.innerHeight));
-  var s = Math.min(w / 1280, h / 720);
-  document.querySelectorAll('.halaman').forEach(function(page){
-    page.style.width  = '1280px';
-    page.style.height = '720px';
-    page.style.transformOrigin = 'top left';
-    page.style.transform = 'scale(' + s + ')';
-    page.style.left = ((w - 1280 * s) / 2) + 'px';
-    page.style.top  = ((h - 720  * s) / 2) + 'px';
-  });
-}
-window.addEventListener('resize', fitHalaman);
-window.addEventListener('orientationchange', function(){ setTimeout(fitHalaman, 150); });
-if (window.visualViewport) window.visualViewport.addEventListener('resize', fitHalaman);
-window.addEventListener('load', fitHalaman);
-fitHalaman();
-</script>
-
-
-<script>
-// Latar pengisi (pita kiri-kanan) = gambar halaman aktif yang di-blur
-function gantiLatarPengisi(id){
-  try{
-    var page = document.getElementById(id);
-    var img = page && page.querySelector('img');
-    if(img && img.getAttribute('src')){
-      document.getElementById('latarPengisi').style.backgroundImage = 'url("' + img.getAttribute('src') + '")';
-    }
-  }catch(e){}
-}
 (function(){
-  var tombol = document.getElementById('btnLayarPenuh');
-  var el = document.documentElement;
-  var bisa = !!(el.requestFullscreen || el.webkitRequestFullscreen);
-  function sedangPenuh(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function perbarui(){
-    tombol.style.display = (bisa && !sedangPenuh()) ? 'block' : 'none';
-    setTimeout(fitHalaman, 120);
+  const ids = ['coverAwal', 'coverrr', 'coverGuru', 'panel_guruu', 'kode_Kelass'];
+  function fitLandscapeCovers(){
+    const w = document.documentElement.clientWidth || window.innerWidth;
+    const h = document.documentElement.clientHeight || window.innerHeight;
+    const scale = Math.min(w / 1280, h / 720);
+    ids.forEach(function(id){
+      const page = document.getElementById(id);
+      if (!page) return;
+      page.style.width = '1280px';
+      page.style.height = '720px';
+      page.style.transformOrigin = 'top left';
+      page.style.transform = 'scale(' + scale + ')';
+      page.style.left = ((w - 1280 * scale) / 2) + 'px';
+      page.style.top = ((h - 720 * scale) / 2) + 'px';
+    });
   }
-  tombol.addEventListener('click', function(){
-    var req = el.requestFullscreen ? el.requestFullscreen({navigationUI:'hide'}) : el.webkitRequestFullscreen();
-    Promise.resolve(req).then(function(){
-      if(screen.orientation && screen.orientation.lock){
-        screen.orientation.lock('landscape').catch(function(){});
-      }
-    }).catch(function(){});
-  });
-  document.addEventListener('fullscreenchange', perbarui);
-  document.addEventListener('webkitfullscreenchange', perbarui);
-  perbarui();
-  // latar awal = halaman yang sedang tampil
-  var tampil = Array.prototype.find.call(document.querySelectorAll('.halaman'), function(p){
-    return getComputedStyle(p).display !== 'none';
-  });
-  if(tampil) gantiLatarPengisi(tampil.id);
+  window.addEventListener('resize', fitLandscapeCovers);
+  fitLandscapeCovers();
 })();
 </script>
+
 </body>
 </html>
